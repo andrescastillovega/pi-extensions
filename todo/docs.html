@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pi/todo — Extension Documentation</title>
+<style>
+  /* ─── Reset & Base ─── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; scroll-behavior: smooth; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── Typography ─── */
+  h1, h2, h3, h4 { font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+  h1 { font-size: 2.6rem; margin-bottom: 0.5rem; }
+  h2 { font-size: 1.6rem; margin: 2.8rem 0 1rem; color: #f0f6fc; }
+  h3 { font-size: 1.2rem; margin: 2rem 0 0.75rem; color: #d1d9e8; }
+  p, li { font-size: 0.98rem; color: #b1bac4; }
+  p { margin-bottom: 1rem; }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  strong { color: #e6edf3; font-weight: 600; }
+  code {
+    font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #161b22;
+    color: #e6edf3;
+    padding: 0.2em 0.45em;
+    border-radius: 4px;
+    border: 1px solid #21262d;
+  }
+  pre {
+    font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    line-height: 1.65;
+    color: #e6edf3;
+    margin: 1.2rem 0;
+    position: relative;
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  /* ─── Layout ─── */
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 3rem 2rem 6rem;
+  }
+
+  /* ─── Hero ─── */
+  .hero {
+    text-align: center;
+    padding: 3.5rem 1rem 2.5rem;
+    border-bottom: 1px solid #21262d;
+    margin-bottom: 2.5rem;
+  }
+  .hero h1 {
+    background: linear-gradient(135deg, #58a6ff 0%, #3fb950 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 650;
+  }
+  .hero .subtitle {
+    font-size: 1.1rem;
+    color: #8b949e;
+    max-width: 640px;
+    margin: 0.6rem auto 0;
+  }
+  .hero .badge {
+    display: inline-block;
+    margin-top: 1.2rem;
+    padding: 0.35rem 1rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    background: #1f2937;
+    border: 1px solid #30363d;
+    color: #8b949e;
+  }
+  .hero .badge strong { color: #58a6ff; }
+
+  /* ─── Section styling ─── */
+  section { margin-bottom: 0.5rem; }
+
+  /* ─── Cards / Boxes ─── */
+  .card {
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-radius: 10px;
+    padding: 1.5rem 1.8rem;
+    margin: 1.4rem 0;
+  }
+  .card h4 { margin-top: 0; margin-bottom: 0.6rem; color: #f0f6fc; }
+
+  /* ─── Info callout ─── */
+  .callout {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-left: 3px solid #58a6ff;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 1.2rem 0;
+  }
+  .callout-icon { font-size: 1.2rem; flex-shrink: 0; line-height: 1.5; }
+  .callout p { margin: 0; }
+
+  /* ─── Status Table ─── */
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+    margin: 1.4rem 0;
+  }
+  .status-card {
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-radius: 10px;
+    padding: 1.4rem 1.2rem 1.2rem;
+    text-align: center;
+  }
+  .status-card .checkbox {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .status-card .label {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #f0f6fc;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .status-card .description {
+    font-size: 0.85rem;
+    color: #8b949e;
+  }
+  .status-card.pending .checkbox { color: #d29922; }
+  .status-card.in-progress .checkbox { color: #58a6ff; }
+  .status-card.completed .checkbox { color: #3fb950; }
+  .status-card.pending { border-color: #3d2e00; }
+  .status-card.in-progress { border-color: #1c3d6b; }
+  .status-card.completed { border-color: #1c4a2a; }
+
+  /* ─── Widget Preview ─── */
+  .widget-preview {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 0;
+    overflow: hidden;
+    margin: 1.4rem 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .widget-preview .widget-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 1rem;
+    background: #161b22;
+    border-bottom: 1px solid #21262d;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #8b949e;
+  }
+  .widget-preview .widget-header .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #3fb950;
+    flex-shrink: 0;
+  }
+  .widget-preview .widget-body {
+    padding: 0.8rem 1rem;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+  .widget-preview .widget-body .sep {
+    border: none;
+    border-top: 1px solid #21262d;
+    margin: 0.5rem 0;
+  }
+  .widget-preview .widget-body .ellipsis {
+    color: #8b949e;
+    font-style: italic;
+  }
+  .item-pending { color: #d29922; }
+  .item-in-progress { color: #58a6ff; }
+  .item-completed { color: #3fb950; text-decoration: line-through; opacity: 0.7; }
+
+  /* ─── Status Bar Preview ─── */
+  .status-bar-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 6px;
+    padding: 0.35rem 0.9rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78rem;
+    color: #8b949e;
+    margin: 0.4rem 0 0.8rem;
+  }
+  .status-bar-preview .sep-dot { color: #30363d; }
+
+  /* ─── Guidelines list ─── */
+  .guidelines {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .guidelines li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #21262d;
+  }
+  .guidelines li:last-child { border-bottom: none; }
+  .guidelines .num {
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    background: #1f2937;
+    border: 1px solid #30363d;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #58a6ff;
+    margin-top: 0.15rem;
+  }
+  .guidelines .text { flex: 1; }
+  .guidelines .text p { margin: 0; }
+
+  /* ─── Timeline ─── */
+  .timeline {
+    position: relative;
+    margin: 1.8rem 0;
+    padding-left: 2.5rem;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #21262d;
+  }
+  .timeline-step {
+    position: relative;
+    margin-bottom: 2rem;
+  }
+  .timeline-step:last-child { margin-bottom: 0; }
+  .timeline-step .dot {
+    position: absolute;
+    left: -2.5rem;
+    top: 0.35rem;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #161b22;
+    border: 2px solid #30363d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #8b949e;
+    z-index: 1;
+  }
+  .timeline-step.active .dot {
+    border-color: #58a6ff;
+    background: #0d419d;
+    color: #fff;
+  }
+  .timeline-step .step-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #f0f6fc;
+    margin-bottom: 0.3rem;
+  }
+  .timeline-step .step-content { margin-top: 0.5rem; }
+
+  /* ─── Code highlighting ─── */
+  .hl-var { color: #79c0ff; }
+  .hl-key { color: #ff7b72; }
+  .hl-str { color: #a5d6ff; }
+  .hl-com { color: #8b949e; font-style: italic; }
+  .hl-fun { color: #d2a8ff; }
+  .hl-tag { color: #7ee787; }
+  .hl-num { color: #79c0ff; }
+
+  /* ─── Markdown Preview ─── */
+  .md-preview {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    margin: 1.2rem 0;
+    font-family: "Inter", sans-serif;
+  }
+  .md-preview h1 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    color: #f0f6fc;
+    background: none;
+    -webkit-text-fill-color: initial;
+  }
+  .md-preview ul { list-style: none; padding: 0; }
+  .md-preview ul li {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.85rem;
+    padding: 0.2rem 0;
+    color: #e6edf3;
+  }
+  .md-preview ul li .md-check { margin-right: 0.3rem; }
+  .md-preview .md-empty { color: #8b949e; font-style: italic; }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 680px) {
+    .container { padding: 1.5rem 1rem 4rem; }
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.3rem; }
+    .status-grid { grid-template-columns: 1fr; }
+    .hero { padding: 2rem 0.5rem 1.5rem; }
+  }
+
+  /* ─── Misc ─── */
+  hr {
+    border: none;
+    border-top: 1px solid #21262d;
+    margin: 2rem 0;
+  }
+  .fn-caption {
+    font-size: 0.82rem;
+    color: #8b949e;
+    margin-top: -0.6rem;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  .inline-mono { font-family: "JetBrains Mono", monospace; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <h1>pi/todo</h1>
+  <p class="subtitle">
+    A <strong>pi coding agent</strong> extension that maintains a flat, ordered list of sub-tasks
+    in <code>TODO.md</code>&thinsp;—&thinsp;replacing the list on every call so it always reflects
+    the current plan.
+  </p>
+  <span class="badge">Extension &nbsp;·&nbsp; <strong>@mariozechner/pi-coding-agent</strong></span>
+</header>
+
+<!-- ═══ 1. OVERVIEW ═══ -->
+<section>
+  <h2>Overview</h2>
+  <p>
+    The <strong>todo</strong> extension bridges the gap between high-level planning and
+    moment-to-moment execution. Once the AI has sketched a plan and clarified it with you, it
+    calls <code class="inline-mono">todo</code> to decompose the plan into a flat ordered list
+    of <strong>self-contained sub-tasks</strong>. Every call writes <code>TODO.md</code> to disk
+    and returns the rendered markdown directly in the conversation, so the AI can refer back to
+    it without re-reading the file.
+  </p>
+  <div class="callout">
+    <span class="callout-icon">ⓘ</span>
+    <p>
+      <strong>Key idea:</strong> The entire list is <em>replaced</em> on every invocation —
+      items are never added or removed individually. This guarantees the file is always an
+      authoritative snapshot of what remains, what&#8217;s active, and what&#8217;s been done.
+    </p>
+  </div>
+</section>
+
+<!-- ═══ 2. HOW IT WORKS ═══ -->
+<section>
+  <h2>How It Works</h2>
+  <p>
+    The extension surfaces the task list through <strong>three UIs</strong>, each serving a
+    different purpose:
+  </p>
+
+  <h3>① Widget — above the editor</h3>
+  <p>
+    A persistent, at-a-glance view of what&#8217;s happening right now. It shows
+    in-progress items first, then pending items, then the most recent 2 completed items.
+    Older completions are collapsed behind an ellipsis.
+  </p>
+
+  <div class="widget-preview">
+    <div class="widget-header">
+      <span class="dot"></span>
+      todo &nbsp;·&nbsp; widget
+    </div>
+    <div class="widget-body">
+      <span class="item-in-progress">[~]</span> <span class="item-in-progress">Add search endpoint</span><br>
+      <span class="item-pending">[ ]</span> <span class="item-pending">Write integration tests</span><br>
+      <span class="item-pending">[ ]</span> <span class="item-pending">Update API docs</span><br>
+      <div class="sep"></div>
+      <span class="ellipsis">… 3 earlier completed</span><br>
+      <span class="item-completed">[x]</span> <span class="item-completed">Set up project scaffold</span><br>
+      <span class="item-completed">[x]</span> <span class="item-completed">Define data models</span>
+    </div>
+  </div>
+
+  <h3>② Status bar — at the bottom</h3>
+  <p>
+    A compact one-liner that summarizes counts. Updated every time the tool executes.
+  </p>
+  <div class="status-bar-preview">
+    todo: <span class="item-in-progress">1 in progress</span>
+    <span class="sep-dot">•</span>
+    <span class="item-pending">3 pending</span>
+    <span class="sep-dot">•</span>
+    <span class="item-completed">5 done</span>
+  </div>
+
+  <h3>③ <code>TODO.md</code> — on disk</h3>
+  <p>
+    A standard markdown file written to the project root. The rendered markdown is also
+    returned as the tool result, so it appears in the conversation and the AI never needs
+    to open the file.
+  </p>
+</section>
+
+<!-- ═══ 3. ITEM STATUSES ═══ -->
+<section>
+  <h2>Item Statuses</h2>
+  <p>
+    Every sub-task carries one of three status values, each with a distinct visual representation.
+  </p>
+
+  <div class="status-grid">
+    <div class="status-card pending">
+      <span class="checkbox">[&nbsp;&nbsp;]</span>
+      <span class="label">pending</span>
+      <span class="description">Not yet started. Sits in the widget until its turn.</span>
+    </div>
+    <div class="status-card in-progress">
+      <span class="checkbox">[~]</span>
+      <span class="label">in_progress</span>
+      <span class="description">Actively being worked. Only <strong>one</strong> item may have this status at a time.</span>
+    </div>
+    <div class="status-card completed">
+      <span class="checkbox">[x]</span>
+      <span class="label">completed</span>
+      <span class="description">Finished. The last 2 show in the widget; older ones are collapsed.</span>
+    </div>
+  </div>
+
+  <p>
+    The status determines box notation used in the markdown file:
+    <code class="inline-mono">- [ ] task</code>,
+    <code class="inline-mono">- [~] task</code>, or
+    <code class="inline-mono">- [x] task</code>.
+  </p>
+</section>
+
+<!-- ═══ 4. PROMPT GUIDELINES ═══ -->
+<section>
+  <h2>Prompt Guidelines</h2>
+  <p>
+    When the AI uses this tool, it follows a strict set of rules encoded in the extension&#8217;s
+    <code>promptGuidelines</code> array. These guidelines ensure the task list stays consistent,
+    actionable, and scannable.
+  </p>
+
+  <ul class="guidelines">
+    <li>
+      <span class="num">1</span>
+      <span class="text">
+        <strong>Replace the entire list every call.</strong>
+        Always pass <em>every</em> item — including completed ones — in the intended display order.
+        This keeps <code>TODO.md</code> authoritative.
+      </span>
+    </li>
+    <li>
+      <span class="num">2</span>
+      <span class="text">
+        <strong>Only after a plan is sketched.</strong>
+        The tool is for <em>persisting</em> sub-tasks, not for planning them. Call it once the AI
+        and user have agreed on a direction.
+      </span>
+    </li>
+    <li>
+      <span class="num">3</span>
+      <span class="text">
+        <strong>Self-contained items.</strong>
+        Each item must be actionable on its own, with no implicit dependency on context outside
+        the <code>content</code> field.
+      </span>
+    </li>
+    <li>
+      <span class="num">4</span>
+      <span class="text">
+        <strong>One <code>in_progress</code> at a time.</strong>
+        Set exactly one item to <code>in_progress</code>. Mark it <code>completed</code> before
+        advancing to the next.
+      </span>
+    </li>
+    <li>
+      <span class="num">5</span>
+      <span class="text">
+        <strong>Completed items newest-last.</strong>
+        Place completed items in completion order (newest at the end) so the widget&#8217;s
+        <code>slice(-2)</code> surfaces the <em>most recent</em> completions.
+      </span>
+    </li>
+    <li>
+      <span class="num">6</span>
+      <span class="text">
+        <strong>Rendered list is visible in conversation.</strong>
+        The tool returns the rendered markdown as its result, so the AI can refer back without
+        re-reading the file on disk.
+      </span>
+    </li>
+  </ul>
+</section>
+
+<!-- ═══ 5. THE TODO.md FILE ═══ -->
+<section>
+  <h2>The TODO.md File</h2>
+  <p>
+    Every tool invocation writes (or overwrites) <code>TODO.md</code> in the project root.
+    The format is simple, clean markdown:
+  </p>
+
+  <pre><code><span class="hl-tag"># TODO</span>
+
+<span class="hl-var">- [~]</span> Add search endpoint
+<span class="hl-var">- [ ]</span> Write integration tests
+<span class="hl-var">- [ ]</span> Update API docs
+<span class="hl-var">- [x]</span> Set up project scaffold
+<span class="hl-var">- [x]</span> Define data models</code></pre>
+
+  <p>
+    If the list is empty the file contains only a heading and <em>(no tasks)</em>.
+  </p>
+
+  <div class="md-preview">
+    <h1># TODO</h1>
+    <ul>
+      <li><span class="md-check item-in-progress">[~]</span> Add search endpoint</li>
+      <li><span class="md-check item-pending">[ ]</span> Write integration tests</li>
+      <li><span class="md-check item-pending">[ ]</span> Update API docs</li>
+      <li><span class="md-check item-completed">[x]</span> Set up project scaffold</li>
+      <li><span class="md-check item-completed">[x]</span> Define data models</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══ 6. CODE WALKTHROUGH ═══ -->
+<section>
+  <h2>Code Walkthrough</h2>
+  <p>
+    The extension is a single function that receives the <code>pi</code> API. It registers one
+    tool and delegates rendering to three small helpers. Here&#8217;s a high-level look at each
+    component:
+  </p>
+
+  <h3><code>renderMarkdown(items)</code></h3>
+  <p>
+    Produces the text written to <code>TODO.md</code>. Iterates the items in order and generates
+    lines like <code>- [status] content</code>. If the array is empty, returns
+    <code>"# TODO\n\n_(no tasks)_\n"</code>.
+  </p>
+
+  <pre><code><span class="hl-key">function</span> <span class="hl-fun">renderMarkdown</span>(items: Item[]): string {
+  <span class="hl-key">if</span> (items.length === <span class="hl-num">0</span>) <span class="hl-key">return</span> <span class="hl-str">"# TODO\n\n_(no tasks)_\n"</span>;
+  <span class="hl-key">const</span> lines = [<span class="hl-str">"# TODO"</span>, <span class="hl-str">""</span>];
+  <span class="hl-key">for</span> (<span class="hl-key">const</span> item <span class="hl-key">of</span> items) {
+    lines.push(<span class="hl-str">`- ${STATUS_BOX[item.status]} ${item.content}`</span>);
+  }
+  <span class="hl-key">return</span> <span class="hl-str">`${lines.join("\n")}\n`</span>;
+}</code></pre>
+
+  <h3><code>renderWidget(items)</code></h3>
+  <p>
+    Filters items by status and builds the compact widget array shown above the editor.
+    In-progress items come first, then pending items, then — after an optional separator — the
+    last 2 completed items with an ellipsis for earlier ones.
+  </p>
+
+  <pre><code><span class="hl-key">function</span> <span class="hl-fun">renderWidget</span>(items: Item[]): string[] {
+  <span class="hl-key">const</span> inProgress  = items.<span class="hl-fun">filter</span>(i => i.status === <span class="hl-str">"in_progress"</span>);
+  <span class="hl-key">const</span> pending     = items.<span class="hl-fun">filter</span>(i => i.status === <span class="hl-str">"pending"</span>);
+  <span class="hl-key">const</span> completed   = items.<span class="hl-fun">filter</span>(i => i.status === <span class="hl-str">"completed"</span>);
+  <span class="hl-key">const</span> recent      = completed.<span class="hl-fun">slice</span>(-<span class="hl-num">2</span>);
+  <span class="hl-key">const</span> hidden      = completed.length - recent.length;
+  <span class="hl-com">// … assemble and return the lines</span>
+}</code></pre>
+
+  <h3><code>renderStatus(items)</code></h3>
+  <p>
+    A one-liner for the status bar: tallies each status and joins the non-zero counts with
+    bullet separators (e.g. <code>"todo: 1 in progress • 3 pending • 5 done"</code>).
+  </p>
+
+  <h3>The <code>execute</code> function</h3>
+  <p>
+    Receives the ordered items, calls <code>renderMarkdown</code>, writes the result to
+    <code>TODO.md</code> (resolved relative to the project working directory), updates the
+    widget and status bar via <code>ctx.ui</code>, and returns the rendered markdown as text
+    content along with metadata.
+  </p>
+
+  <pre><code><span class="hl-key">async</span> <span class="hl-fun">execute</span>(_toolCallId, params, _signal, _onUpdate, ctx) {
+  <span class="hl-key">const</span> items = params.items <span class="hl-key">as</span> Item[];
+  <span class="hl-key">const</span> rendered = <span class="hl-fun">renderMarkdown</span>(items);
+  <span class="hl-key">const</span> filePath = <span class="hl-fun">join</span>(ctx.cwd, <span class="hl-str">"TODO.md"</span>);
+  <span class="hl-key">await</span> <span class="hl-fun">writeFile</span>(filePath, rendered, <span class="hl-str">"utf8"</span>);
+  ctx.ui.<span class="hl-fun">setWidget</span>(<span class="hl-str">"todo"</span>, <span class="hl-fun">renderWidget</span>(items), { placement: <span class="hl-str">"aboveEditor"</span> });
+  ctx.ui.<span class="hl-fun">setStatus</span>(<span class="hl-str">"todo"</span>, <span class="hl-fun">renderStatus</span>(items));
+  <span class="hl-key">return</span> {
+    content: [{ type: <span class="hl-str">"text"</span>, text: rendered }],
+    details: { path: filePath, items },
+  };
+}</code></pre>
+</section>
+
+<!-- ═══ 7. USAGE EXAMPLE ═══ -->
+<section>
+  <h2>Usage Example</h2>
+  <p>
+    A concrete walkthrough showing how the task list evolves through a session. The AI starts
+    with a plan, seeds the task list, then progresses through the work one item at a time.
+  </p>
+
+  <!-- ─── Timeline ─── -->
+  <div class="timeline">
+
+    <!-- Step 1 -->
+    <div class="timeline-step">
+      <div class="dot">1</div>
+      <div class="step-label">Plan confirmed &amp; initial list created</div>
+      <p>The AI lays out 5 sub-tasks. Item 2 is <code>in_progress</code>; the rest are <code>pending</code>.</p>
+
+      <pre><code><span class="hl-com">// Tool call parameters (items)</span>
+[
+  { content: <span class="hl-str">"Set up project scaffold"</span>,    status: <span class="hl-str">"in_progress"</span> },
+  { content: <span class="hl-str">"Define data models"</span>,         status: <span class="hl-str">"pending"</span> },
+  { content: <span class="hl-str">"Add search endpoint"</span>,        status: <span class="hl-str">"pending"</span> },
+  { content: <span class="hl-str">"Write integration tests"</span>,    status: <span class="hl-str">"pending"</span> },
+  { content: <span class="hl-str">"Update API docs"</span>,            status: <span class="hl-str">"pending"</span> },
+]</code></pre>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; margin: 0.6rem 0 0.2rem;">
+        <div>
+          <div class="status-bar-preview" style="margin:0;">
+            todo: <span class="item-in-progress">1 in progress</span>
+            <span class="sep-dot">•</span>
+            <span class="item-pending">4 pending</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="timeline-step active">
+      <div class="dot">2</div>
+      <div class="step-label">First item done, next one active</div>
+      <p>
+        The AI marks item 1 as <code>completed</code>, promotes item 2 to
+        <code>in_progress</code>, and leaves the rest as <code>pending</code>.
+        Note that completed items are placed <strong>last</strong> in array order so the
+        widget surfaces the newest completions.
+      </p>
+
+      <pre><code><span class="hl-com">// Tool call parameters (items)</span>
+[
+  { content: <span class="hl-str">"Define data models"</span>,         status: <span class="hl-str">"in_progress"</span> },
+  { content: <span class="hl-str">"Add search endpoint"</span>,        status: <span class="hl-str">"pending"</span> },
+  { content: <span class="hl-str">"Write integration tests"</span>,    status: <span class="hl-str">"pending"</span> },
+  { content: <span class="hl-str">"Update API docs"</span>,            status: <span class="hl-str">"pending"</span> },
+  <span class="hl-com">// completed items go last (newest last)</span>
+  { content: <span class="hl-str">"Set up project scaffold"</span>,    status: <span class="hl-str">"completed"</span> },
+]</code></pre>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; margin: 0.6rem 0 0.2rem;">
+        <div>
+          <div class="widget-preview" style="margin:0;">
+            <div class="widget-header">
+              <span class="dot"></span>
+              todo &nbsp;·&nbsp; widget
+            </div>
+            <div class="widget-body">
+              <span class="item-in-progress">[~]</span> <span class="item-in-progress">Define data models</span><br>
+              <span class="item-pending">[ ]</span> <span class="item-pending">Add search endpoint</span><br>
+              <span class="item-pending">[ ]</span> <span class="item-pending">Write integration tests</span><br>
+              <span class="item-pending">[ ]</span> <span class="item-pending">Update API docs</span><br>
+              <div class="sep"></div>
+              <span class="item-completed">[x]</span> <span class="item-completed">Set up project scaffold</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="status-bar-preview" style="margin:0;">
+            todo: <span class="item-in-progress">1 in progress</span>
+            <span class="sep-dot">•</span>
+            <span class="item-pending">3 pending</span>
+            <span class="sep-dot">•</span>
+            <span class="item-completed">1 done</span>
+          </div>
+          <p style="margin:0.3rem 0 0; font-size:0.82rem; color:#8b949e;">
+            <code>TODO.md</code> on disk:
+          </p>
+          <pre style="margin:0.2rem 0 0; font-size:0.78rem;"><code><span class="hl-tag"># TODO</span>
+
+<span class="hl-var">- [~]</span> Define data models
+<span class="hl-var">- [ ]</span> Add search endpoint
+<span class="hl-var">- [ ]</span> Write integration tests
+<span class="hl-var">- [ ]</span> Update API docs
+<span class="hl-var">- [x]</span> Set up project scaffold</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="timeline-step">
+      <div class="dot">3</div>
+      <div class="step-label">Further progress — two completed</div>
+      <p>
+        After more work, two items are done. The widget shows the most recent 2 completions;
+        earlier ones are collapsed.
+      </p>
+
+      <pre><code><span class="hl-com">// Widget state after several more updates</span>
+<span class="hl-item-in-progress">[~] Write integration tests</span>
+<span class="hl-item-pending">[ ] Update API docs</span>
+<span class="hl-com">…</span>
+<span class="hl-item-completed">[x] Add search endpoint</span>
+<span class="hl-item-completed">[x] Define data models</span>
+
+<span class="hl-com">// Status bar</span>
+todo: <span class="hl-item-in-progress">1 in progress</span> • <span class="hl-item-pending">1 pending</span> • <span class="hl-item-completed">3 done</span></code></pre>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="timeline-step">
+      <div class="dot">4</div>
+      <div class="step-label">All done — empty list</div>
+      <p>
+        When the plan is fully executed, the AI calls <code>todo</code> with an empty array.
+        The widget shows <em>(no tasks)</em>, the status reads <code>todo: empty</code>,
+        and <code>TODO.md</code> contains:
+      </p>
+      <pre><code><span class="hl-tag"># TODO</span>
+
+_(no tasks)_</code></pre>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- ═══ FOOTER ═══ -->
+<footer style="text-align:center; color:#8b949e; font-size:0.82rem; padding:1rem 0 0;">
+  <p>
+    <code>pi/todo</code> extension &nbsp;·&nbsp; built with
+    <a href="https://typebox.dev">TypeBox</a> &amp; the
+    <a href="https://github.com/mariozechner/pi-coding-agent">pi coding agent</a> API
+  </p>
+</footer>
+
+</div>
+</body>
+</html>

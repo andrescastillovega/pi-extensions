@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ask_question — refactor plan</title>
+<style>
+  :root {
+    --bg: #f8f9fb;
+    --panel: #ffffff;
+    --ink: #1e2028;
+    --muted: #5c6b7a;
+    --accent: #1d4ed8;
+    --good: #166534;
+    --warn: #991b1b;
+    --rule: #d1d5db;
+    --code-bg: #f0f1f4;
+    --mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  /* ── Dark theme overrides ── */
+  [data-theme="dark"] {
+    --bg: #13141a;
+    --panel: #1e1f29;
+    --ink: #e4e5eb;
+    --muted: #9ca3af;
+    --accent: #60a5fa;
+    --good: #4ade80;
+    --warn: #f87171;
+    --rule: #374151;
+    --code-bg: #252630;
+  }
+  [data-theme="dark"] .tok-key { color: #a78bfa; }
+  [data-theme="dark"] .tok-str { color: #fbbf24; }
+  [data-theme="dark"] .tok-fn { color: #60a5fa; }
+  [data-theme="dark"] .slide { box-shadow: 0 30px 80px rgba(0,0,0,0.30); }
+  html { transition: background-color 0.35s ease, color 0.35s ease; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+  }
+  .slide {
+    width: 100%;
+    max-width: 1180px;
+    aspect-ratio: 16 / 9;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 36px 44px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 18px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.08);
+  }
+  header { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
+  h1 {
+    font-size: 26px;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  h1 code { font-family: var(--mono); color: var(--accent); font-size: 24px; }
+  .subtitle { color: var(--muted); font-size: 14px; }
+
+  main { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; min-height: 0; }
+
+  section { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin: 0 0 4px 0;
+    font-weight: 600;
+  }
+  ul { margin: 0; padding-left: 18px; }
+  li { font-size: 13.5px; line-height: 1.5; margin-bottom: 4px; color: var(--ink); }
+  li code, p code { font-family: var(--mono); background: var(--code-bg); color: var(--accent); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  .muted { color: var(--muted); }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-family: var(--mono); border: 1px solid var(--rule); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; min-height: 0; }
+  .card {
+    background: var(--code-bg);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow: hidden;
+  }
+  .card h3 {
+    font-size: 11px;
+    margin: 0 0 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .drop h3 { color: var(--warn); }
+  .keep h3 { color: var(--good); }
+
+  pre {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--code-bg);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow: auto;
+    white-space: pre;
+  }
+  .tok-key { color: #7c3aed; }
+  .tok-str { color: #b45309; }
+  .tok-fn { color: #1d4ed8; }
+  .tok-com { color: var(--muted); }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ── Theme-toggle button ── */
+  .theme-toggle {
+    margin-left: auto;
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--muted);
+    background: var(--code-bg);
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+    flex-shrink: 0;
+  }
+  .theme-toggle:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
+    transform: scale(1.08);
+  }
+  .theme-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .theme-toggle:active {
+    transform: scale(0.95);
+  }
+</style>
+</head>
+<body>
+  <div class="slide">
+    <header>
+      <h1>Refactor <code>answer/index.ts</code> &rarr; <code>ask_question</code> tool</h1>
+      <span class="subtitle">User-triggered slash command becomes an agent-callable tool</span>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+    </header>
+
+    <main>
+      <section>
+        <h2>Architecture change</h2>
+        <ul>
+          <li>Drop the slash command, shortcut, and the entire extraction pipeline. The model passes questions to us directly.</li>
+          <li>Register a single tool via <code>pi.registerTool({...})</code>, mirroring the official <code>question.ts</code> example.</li>
+          <li>Tool name: <code>ask_question</code> <span class="pill">underscore — matches <code>exa_search</code></span></li>
+          <li>Keep <code>QnAComponent</code> verbatim — already supports 1..N questions with optional <code>context</code>.</li>
+        </ul>
+
+        <h2 style="margin-top:14px">Execute flow</h2>
+        <ul>
+          <li><code>!ctx.hasUI</code> &rarr; return text "ask_question requires interactive mode", <code>details.answer = null</code>.</li>
+          <li><code>ctx.ui.custom(...)</code> mounts <code>QnAComponent(params.questions, tui, done)</code>.</li>
+          <li>On cancel &rarr; <code>{ content: "User cancelled", details: { answer: null } }</code>.</li>
+          <li>On submit &rarr; return the existing <code>Q/&gt;/A</code> block as <code>content</code> + structured <code>details</code>.</li>
+        </ul>
+
+        <h2 style="margin-top:14px">Prompt wiring <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">— makes the model actually call it</span></h2>
+        <ul>
+          <li><code>promptSnippet</code>: one line telling the model to use this instead of asking inline.</li>
+          <li><code>promptGuidelines</code>: batch related questions into one call; use <code>context</code> only when the user needs a fact to answer; skip rhetorical questions.</li>
+          <li>Optional <code>renderCall</code> / <code>renderResult</code> for a clean transcript entry.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Tool parameters</h2>
+        <pre><span class="tok-key">parameters</span>: Type.<span class="tok-fn">Object</span>({
+  <span class="tok-key">questions</span>: Type.<span class="tok-fn">Array</span>(
+    Type.<span class="tok-fn">Object</span>({
+      <span class="tok-key">question</span>: Type.<span class="tok-fn">String</span>({
+        description: <span class="tok-str">"The question to ask the user."</span>,
+      }),
+      <span class="tok-key">context</span>: Type.<span class="tok-fn">Optional</span>(
+        Type.<span class="tok-fn">String</span>({
+          description: <span class="tok-str">"Optional one-line context the user needs to answer."</span>,
+        }),
+      ),
+    }),
+    {
+      minItems: 1,
+      description: <span class="tok-str">"One or more clarifying questions to ask before proceeding."</span>,
+    },
+  ),
+})</pre>
+
+        <div class="columns" style="margin-top:14px">
+          <div class="card drop">
+            <h3>Drop</h3>
+            <ul style="padding-left:16px">
+              <li><code>complete</code>, <code>Model</code>, <code>Api</code>, <code>UserMessage</code> from <code>pi-ai</code></li>
+              <li><code>BorderedLoader</code>, <code>ModelRegistry</code></li>
+              <li><code>SYSTEM_PROMPT</code>, model id constants</li>
+              <li><code>selectExtractionModel</code>, <code>parseExtractionResult</code></li>
+              <li><code>registerCommand("answer", ...)</code>, <code>registerShortcut("ctrl+.", ...)</code></li>
+              <li>Last-assistant-message scan loop</li>
+            </ul>
+          </div>
+          <div class="card keep">
+            <h3>Keep</h3>
+            <ul style="padding-left:16px">
+              <li><code>QnAComponent</code> class verbatim</li>
+              <li>ANSI color helpers</li>
+              <li>Tab / Shift+Tab navigation</li>
+              <li>Confirmation dialog on last question</li>
+              <li>Editor wiring (<code>disableSubmit</code>, custom Enter handling)</li>
+              <li>Imports from <code>@mariozechner/pi-tui</code></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>pi_extensions / answer</span>
+      <span>ref: <a href="https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/examples/extensions/question.ts">pi-mono examples/extensions/question.ts</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const html = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const STORAGE_KEY = 'plan-theme';
+
+      /** Return the active theme name: 'dark' or 'light' */
+      function getTheme() {
+        return html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      }
+
+      /** Set theme and update button icon */
+      function setTheme(theme) {
+        if (theme === 'dark') {
+          html.setAttribute('data-theme', 'dark');
+          btn.textContent = '☀️';   // sun — invites click to switch to light
+          btn.setAttribute('aria-label', 'Switch to light theme');
+        } else {
+          html.removeAttribute('data-theme');
+          btn.textContent = '🌙';   // moon — invites click to switch to dark
+          btn.setAttribute('aria-label', 'Switch to dark theme');
+        }
+      }
+
+      /** Persist choice to localStorage */
+      function persist(theme) {
+        try { localStorage.setItem(STORAGE_KEY, theme); } catch (_) { /* noop */ }
+      }
+
+      // ── Resolve initial theme ──
+      let initial;
+      try {
+        initial = localStorage.getItem(STORAGE_KEY);
+      } catch (_) { /* noop */ }
+
+      if (!initial) {
+        // No saved preference → use system preference
+        initial = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      setTheme(initial);
+
+      // ── Click handler ──
+      btn.addEventListener('click', function () {
+        const next = getTheme() === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+        persist(next);
+      });
+
+      // ── Listen for system preference changes only if user hasn't saved a preference ──
+      try {
+        if (!localStorage.getItem(STORAGE_KEY)) {
+          window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+            setTheme(e.matches ? 'dark' : 'light');
+          });
+        }
+      } catch (_) { /* noop */ }
+    })();
+  </script>
+</body>
+</html>
